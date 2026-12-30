@@ -2,7 +2,3 @@
 name = "task_0001_cli_task_manager"
 version = "0.1.0"
 edition = "2024"
-
-[dependencies]
-strum = "0.28.0"
-strum_macros = "0.28.0"

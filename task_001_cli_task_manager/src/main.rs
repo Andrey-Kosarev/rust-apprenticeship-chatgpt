@@ -1,9 +1,8 @@
 use std::io;
 use std::process::exit;
 use std::str::FromStr;
-use strum_macros::EnumString;
 
-#[derive(Debug, PartialEq, Eq, Hash, EnumString)]
+#[derive(Debug, PartialEq, Eq, Hash)]
 enum Command {
     Add,
     List,
@@ -11,6 +10,26 @@ enum Command {
     Delete,
     Help,
     Exit
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct CommandError;
+
+
+impl FromStr for Command {
+    type Err = CommandError;
+
+    fn from_str(s: &str) -> Result<Command, CommandError>  {
+        match s.to_lowercase().as_str() {
+            "add" =>  Ok(Command::Add),
+            "list" =>  Ok(Command::List),
+            "done" =>  Ok(Command::Done),
+            "delete" =>  Ok(Command::Delete),
+            "help" =>  Ok(Command::Help),
+            "exit" =>  Ok(Command::Exit),
+            &_ => Err(CommandError)
+        }
+    }
 }
 
 enum TaskStatus {
