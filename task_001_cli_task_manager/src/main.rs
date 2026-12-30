@@ -27,22 +27,24 @@ struct Task {
 
 
 struct TaskManager {
-    tasks: Vec<Task>
+    tasks: Vec<Task>,
+    task_id_sequence: u32
 }
 
 impl TaskManager {
 
     fn new() -> Self {
         return TaskManager { 
-            tasks: vec![]
+            tasks: vec![],
+            task_id_sequence: 0
         }
     }
 
     fn add(&mut self, name: &str) {
-        let task_id: u32 = (self.tasks.len() + 1).try_into().unwrap();
+        self.task_id_sequence += 1;
 
         self.tasks.push(Task { 
-            id: task_id, 
+            id:  self.task_id_sequence, 
             name: String::from(name), 
             status: TaskStatus::Pending
         })
@@ -124,4 +126,19 @@ fn main() {
         let (command, args) = get_command(&input_string);
         task_manager.process_command(command, &args)
     }
+}
+
+
+
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_add_task() {
+
+    }
+
 }
