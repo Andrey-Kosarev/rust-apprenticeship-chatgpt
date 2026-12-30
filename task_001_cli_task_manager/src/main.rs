@@ -27,7 +27,7 @@ impl FromStr for Command {
             "delete" =>  Ok(Command::Delete),
             "help" =>  Ok(Command::Help),
             "exit" =>  Ok(Command::Exit),
-            &_ => Err(CommandError)
+            _ => Err(CommandError)
         }
     }
 }
@@ -60,7 +60,7 @@ impl TaskManager {
     }
 
     fn add(&mut self, name: &str) {
-        self.task_id_sequence += 1;
+        self.task_id_sequence = self.task_id_sequence.checked_add(1).expect("Max number of tasks reached");
 
         self.tasks.push(Task { 
             id:  self.task_id_sequence, 
