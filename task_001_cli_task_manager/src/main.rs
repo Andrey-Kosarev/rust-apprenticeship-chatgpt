@@ -39,7 +39,7 @@ enum TaskStatus {
 
 
 struct Task {
-    id: u32,
+    id: u8,
     name: String,
     status: TaskStatus
 }
@@ -47,7 +47,7 @@ struct Task {
 
 struct TaskManager {
     tasks: Vec<Task>,
-    task_id_sequence: u32
+    task_id_sequence: u8
 }
 
 impl TaskManager {
@@ -60,7 +60,18 @@ impl TaskManager {
     }
 
     fn add(&mut self, name: &str) {
-        self.task_id_sequence = self.task_id_sequence.checked_add(1).expect("Max number of tasks reached");
+        let new_id = self.task_id_sequence.checked_add(1);
+
+        match new_id {
+            Some(id) => {
+                self.task_id_sequence = id
+            }, 
+            None => {
+                println!("Max number of tasks reached");
+                return 
+            }
+        }
+
 
         self.tasks.push(Task { 
             id:  self.task_id_sequence, 
@@ -80,7 +91,7 @@ impl TaskManager {
         exit(0);
     }
 
-    fn done(&mut self, id: u32) {
+    fn done(&mut self, id: u8) {
         for task in &mut self.tasks {
             if task.id == id {
                 task.status = TaskStatus::Done;
@@ -89,7 +100,7 @@ impl TaskManager {
         }
     }
 
-    fn delete(&mut self, id: u32) {
+    fn delete(&mut self, id: u8) {
         let task_index = self.tasks.iter().position(|t|  t.id == id).unwrap();
         self.tasks.remove(task_index);
     }
@@ -109,11 +120,11 @@ impl TaskManager {
             Command::Add => self.add(&args.join(" ")),
             Command::List => self.list(),
             Command::Done => {
-                let id: u32 = args[0].parse().unwrap();
+                let id: u8 = args[0].parse().unwrap();
                 self.done(id)
             }
             Command::Delete => {
-                let id: u32 = args[0].parse().unwrap();
+                let id: u8 = args[0].parse().unwrap();
                 self.delete(id)
             }
             Command::Exit => self.exit(),
@@ -126,24 +137,25 @@ impl TaskManager {
 
 
 
-fn get_command(input_string: &str) -> (Command, Vec<&str>) {
-    let mut args = input_string.split_whitespace().into_iter();
-    let command =  Command::from_str(args.next().unwrap()).unwrap();
-
-    return (command, args.collect())
-}
-
-
-
-
 fn main() {
     let mut task_manager = TaskManager::new();
 
     loop {
         let mut input_string = String::new();
         io::stdin().read_line(&mut input_string).unwrap();
-        let (command, args) = get_command(&input_string);
-        task_manager.process_command(command, &args)
+        let mut args = input_string.split_whitespace().into_iter();
+        let command_str = args.next().unwrap();
+        let command = Command::from_str(&command_str);
+
+        let command = match command {
+            Ok(c) => c,
+            Err(CommandError) => {
+                println!("Unknown command");
+                continue;
+            } 
+        };
+
+        task_manager.process_command(command, &args.collect())
     }
 }
 
